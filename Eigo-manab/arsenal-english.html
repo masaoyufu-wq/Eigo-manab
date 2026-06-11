@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Football English</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:       #080808;
+      --side:     #0f0f0f;
+      --card:     #141414;
+      --border:   #242424;
+      --text:     #efefef;
+      --muted:    #555;
+      --muted2:   #888;
+      --mark:     #f0d000;
+
+      --arsenal:  #EF0107;
+      --fashion:  #C9A97A;
+      --business: #2979FF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ═══════════════════════════
+       LAYOUT
+    ═══════════════════════════ */
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ═══════════════════════════
+       SIDEBAR
+    ═══════════════════════════ */
+    .sidebar {
+      width: 210px;
+      flex-shrink: 0;
+      background: var(--side);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .sidebar-logo {
+      padding: 28px 22px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-logo span {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted2);
+    }
+    .sidebar-logo strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .sidebar-section {
+      padding: 22px 16px 0;
+    }
+
+    .sidebar-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 6px;
+      margin-bottom: 10px;
+    }
+
+    /* ── Nav links ── */
+    .nav-link {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted2);
+      text-decoration: none;
+      transition: all 0.13s;
+      margin-bottom: 2px;
+    }
+    .nav-link:hover { background: #1a1a1a; color: var(--text); }
+    .nav-link.active { background: #1c1c1c; color: var(--text); border: 1px solid var(--border); }
+
+    /* ── Topic buttons ── */
+    .topic-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted2);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.13s;
+      margin-bottom: 3px;
+      text-align: left;
+    }
+    .topic-btn:hover { background: #1a1a1a; color: var(--text); }
+    .topic-btn.active {
+      background: #1c1c1c;
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .t-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .topic-btn[data-team="arsenal"]  .t-dot { background: var(--arsenal); }
+    .topic-btn[data-team="fashion"]  .t-dot { background: var(--fashion); }
+    .topic-btn[data-team="business"] .t-dot { background: var(--business); }
+
+    .t-check {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--muted2);
+      opacity: 0;
+      transition: opacity 0.13s;
+    }
+    .topic-btn.active .t-check { opacity: 1; }
+
+    /* ── History ── */
+    .history-section {
+      padding: 20px 16px 0;
+      flex: 1;
+    }
+    .history-list { margin-top: 10px; }
+
+    .history-item {
+      display: block;
+      width: 100%;
+      padding: 7px 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted2);
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.13s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 1px;
+    }
+    .history-item:hover { background: #1a1a1a; color: var(--text); }
+
+    /* ═══════════════════════════
+       MAIN
+    ═══════════════════════════ */
+    .main {
+      flex: 1;
+      margin-left: 210px;
+      padding: 52px 52px 80px;
+      max-width: calc(210px + 680px);
+    }
+
+    .page-header { margin-bottom: 40px; }
+    .page-header h1 {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .page-header p {
+      font-size: 13px;
+      color: var(--muted2);
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* ── Inputs ── */
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 11px 14px;
+      background: #0c0c0c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.13s;
+    }
+    input:focus { border-color: #3a3a3a; }
+    input::placeholder { color: #333; }
+
+    .api-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .api-row input { flex: 1; }
+
+    .btn-save {
+      background: #1c1c1c;
+      border: 1px solid var(--border);
+      color: var(--muted2);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 11px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.13s;
+    }
+    .btn-save:hover { color: var(--text); border-color: #3a3a3a; }
+
+    .saved-badge {
+      font-size: 11px;
+      color: #4caf8a;
+      opacity: 0;
+      transition: opacity 0.3s;
+      white-space: nowrap;
+    }
+    .saved-badge.show { opacity: 1; }
+
+    .generate-row {
+      display: flex;
+      gap: 10px;
+    }
+    .generate-row input {
+      flex: 1;
+      font-size: 16px;
+      padding: 13px 16px;
+    }
+
+    .btn-generate {
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 13px 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.13s;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+    .btn-generate:hover { opacity: 0.82; }
+    .btn-generate:disabled { opacity: 0.25; cursor: not-allowed; }
+
+    /* ── Loading ── */
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 44px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .loading.show { display: block; }
+    .spinner {
+      width: 26px; height: 26px;
+      border: 2px solid #222;
+      border-top-color: #555;
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Error ── */
+    .error {
+      display: none;
+      background: #130808;
+      border: 1px solid #2e1010;
+      color: #d06060;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      line-height: 1.65;
+    }
+    .error.show { display: block; }
+
+    /* ── Results ── */
+    .results { display: none; }
+    .results.show { display: block; }
+
+    .r-idiom {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 5px;
+    }
+    .r-meaning {
+      font-size: 13px;
+      color: var(--muted2);
+      margin-bottom: 22px;
+    }
+
+    .example {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px 16px 22px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      transition: border-color 0.13s;
+    }
+    .example:hover { border-color: #333; }
+
+    .example::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 3px;
+      border-radius: 10px 0 0 10px;
+    }
+    .example[data-team="arsenal"]::before  { background: var(--arsenal); }
+    .example[data-team="fashion"]::before  { background: var(--fashion); }
+    .example[data-team="business"]::before { background: var(--business); }
+
+    .ex-tag {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 9px;
+    }
+    .example[data-team="arsenal"]  .ex-tag { color: var(--arsenal);  opacity: 0.8; }
+    .example[data-team="fashion"]  .ex-tag { color: var(--fashion);  opacity: 0.9; }
+    .example[data-team="business"] .ex-tag { color: var(--business); opacity: 0.8; }
+
+    .ex-en {
+      font-size: 16px;
+      line-height: 1.8;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .ex-en mark {
+      background: transparent;
+      color: var(--mark);
+      font-weight: 600;
+    }
+    .ex-ja {
+      font-size: 13px;
+      color: var(--muted2);
+      line-height: 1.7;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: 52px;
+      font-size: 11px;
+      color: #2a2a2a;
+      letter-spacing: 0.06em;
+    }
+
+    /* ═══════════════════════════
+       MOBILE MENU TOGGLE
+    ═══════════════════════════ */
+    .menu-toggle {
+      display: none;
+      position: fixed;
+      top: 14px; left: 14px;
+      z-index: 101;
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--side);
+      color: var(--text);
+      font-size: 18px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 99;
+    }
+    .sidebar-overlay.show { display: block; }
+
+    /* ═══════════════════════════
+       RESPONSIVE (MOBILE)
+    ═══════════════════════════ */
+    @media (max-width: 768px) {
+      .menu-toggle { display: flex; }
+
+      .sidebar {
+        width: 240px;
+        z-index: 100;
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+
+      .main {
+        margin-left: 0;
+        max-width: 100%;
+        padding: 78px 18px 60px;
+      }
+
+      .page-header h1 { font-size: 24px; }
+
+      .api-row { flex-direction: column; align-items: stretch; }
+      .saved-badge { text-align: center; }
+
+      .generate-row { flex-direction: column; }
+      .btn-generate { width: 100%; }
+
+      .r-idiom { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <button class="menu-toggle" id="menuToggle" aria-label="メニュー">☰</button>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span>Football</span>
+      <strong>English</strong>
+    </div>
+
+    <div class="sidebar-section" style="padding-top:16px; padding-bottom:4px;">
+      <a href="arsenal-english.html" class="nav-link active">Study</a>
+      <a href="article.html" class="nav-link">Article</a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Topic</div>
+      <button class="topic-btn active" data-team="arsenal">
+        <span class="t-dot"></span> Arsenal F.C.
+        <span class="t-check">✓</span>
+      </button>
+      <button class="topic-btn active" data-team="fashion">
+        <span class="t-dot"></span> Fashion
+        <span class="t-check">✓</span>
+      </button>
+      <button class="topic-btn active" data-team="business">
+        <span class="t-dot"></span> Business
+        <span class="t-check">✓</span>
+      </button>
+    </div>
+
+    <div class="history-section" id="historySection" style="display:none;">
+      <div class="sidebar-label">History</div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN ═══ -->
+  <main class="main">
+    <div class="page-header">
+      <h1>Football English</h1>
+      <p>熟語をフットボールの世界で覚える</p>
+    </div>
+
+    <!-- API Key -->
+    <div class="card">
+      <div class="field-label">Groq API Key</div>
+      <div class="api-row">
+        <input type="password" id="apiKey" placeholder="gsk_..." autocomplete="off">
+        <button class="btn-save" onclick="saveKey()">保存</button>
+        <span class="saved-badge" id="savedBadge">✓ 保存済み</span>
+      </div>
+    </div>
+
+    <!-- Idiom -->
+    <div class="card">
+      <div class="field-label">熟語・フレーズ</div>
+      <div class="generate-row">
+        <input type="text" id="idiomInput" placeholder="例: on the ball, step up, under pressure…">
+        <button class="btn-generate" id="generateBtn" onclick="generate()">生成</button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      例文を生成中…
+    </div>
+
+    <!-- Error -->
+    <div class="error" id="error"></div>
+
+    <!-- Results -->
+    <div class="card results" id="results">
+      <div class="r-idiom" id="resultIdiom"></div>
+      <div class="r-meaning" id="resultMeaning"></div>
+      <div id="examplesContainer"></div>
+    </div>
+
+    <div class="footer">POWERED BY GROQ · LLAMA 3.3</div>
+  </main>
+
+</div>
+
+<script>
+  const STORAGE_KEY = 'fe_groq_key';
+  const HISTORY_KEY = 'fe_history';
+
+  const TEAMS = {
+    arsenal: {
+      label: 'Arsenal F.C.',
+      ctx: 'Arsenal F.C. — use players like Saka, Ødegaard, Arteta, Havertz, Raya, and Emirates Stadium.'
+    },
+    fashion: {
+      label: 'Fashion',
+      ctx: 'Fashion industry — use references to designers (Chanel, Gucci, Prada, Balenciaga), Fashion Weeks (Paris, Milan, NY), runway shows, styling, trends, and magazines like Vogue.'
+    },
+    business: {
+      label: 'Business',
+      ctx: 'Business world — use references to meetings, negotiations, startups, CEOs, quarterly results, investors, deals, strategy, and corporate culture.'
+    }
+  };
+
+  let history = [];
+  let selected = new Set(['arsenal', 'fashion', 'business']);
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) document.getElementById('apiKey').value = saved;
+
+    const savedH = localStorage.getItem(HISTORY_KEY);
+    if (savedH) { history = JSON.parse(savedH); renderHistory(); }
+
+    document.querySelectorAll('.topic-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.team;
+        if (selected.has(t)) {
+          if (selected.size === 1) return;
+          selected.delete(t);
+          btn.classList.remove('active');
+        } else {
+          selected.add(t);
+          btn.classList.add('active');
+        }
+      });
+    });
+
+    document.getElementById('idiomInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') generate();
+    });
+
+    const sidebar = document.querySelector('.sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    document.getElementById('menuToggle').addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('show');
+    });
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('show');
+    });
+  });
+
+  function saveKey() {
+    const k = document.getElementById('apiKey').value.trim();
+    if (!k) return;
+    localStorage.setItem(STORAGE_KEY, k);
+    const b = document.getElementById('savedBadge');
+    b.classList.add('show');
+    setTimeout(() => b.classList.remove('show'), 2000);
+  }
+
+  async function generate() {
+    const apiKey = document.getElementById('apiKey').value.trim();
+    const idiom  = document.getElementById('idiomInput').value.trim();
+
+    if (!apiKey) { showError('APIキーを入力してください。'); return; }
+    if (!idiom)  { showError('熟語またはフレーズを入力してください。'); return; }
+
+    setLoading(true);
+    hideError();
+    hideResults();
+
+    // Build example list: 1 team → 2 examples, 2+ teams → 1 each
+    const teams = [...selected];
+    let exDefs;
+    if (teams.length === 1) {
+      exDefs = [{ team: teams[0], n: 1 }, { team: teams[0], n: 2 }];
+    } else {
+      exDefs = teams.map((t, i) => ({ team: t, n: i + 1 }));
+    }
+
+    const exSchema = exDefs.map(d => `{
+      "team": "${d.team}",
+      "en": "Sentence ${d.n} about ${TEAMS[d.team].label} using the idiom.",
+      "ja": "日本語訳"
+    }`).join(',\n    ');
+
+    const ctxLines = [...new Set(exDefs.map(d => d.team))]
+      .map(t => `- ${TEAMS[t].label}: ${TEAMS[t].ctx}`).join('\n');
+
+    const prompt = `You are an English teacher who loves football.
+
+Teach the idiom: "${idiom}"
+Selected team(s): ${teams.map(t => TEAMS[t].label).join(', ')}
+
+Reply ONLY with this JSON (no markdown fences, no extra text):
+{
+  "idiom": "${idiom}",
+  "meaning_ja": "日本語の意味（簡潔に）",
+  "examples": [
+    ${exSchema}
+  ]
+}
+
+Context per team:
+${ctxLines}
+
+Rules:
+- The idiom must appear verbatim in every English sentence
+- Each sentence must clearly involve its assigned team
+- B1-B2 English level
+- Each English sentence should be 2–3 sentences long (40–60 words), providing enough context to make the idiom feel natural`;
+
+    try {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: 'llama-3.3-70b-versatile',
+          max_tokens: 900,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+
+      if (!res.ok) {
+        const e = await res.json().catch(() => ({}));
+        throw new Error(e.error?.message || `APIエラー (${res.status})`);
+      }
+
+      const data = await res.json();
+      const text = data.choices[0].message.content;
+
+      const match = text.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error('レスポンスの解析に失敗しました。もう一度お試しください。');
+
+      const result = JSON.parse(match[0]);
+      displayResults(result);
+      addToHistory(idiom);
+
+    } catch(e) {
+      showError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function displayResults(r) {
+    document.getElementById('resultIdiom').textContent = r.idiom;
+    document.getElementById('resultMeaning').textContent = '意味 — ' + r.meaning_ja;
+
+    const c = document.getElementById('examplesContainer');
+    c.innerHTML = '';
+
+    r.examples.forEach((ex, i) => {
+      const team = ex.team || 'arsenal';
+      const label = TEAMS[team]?.label || team;
+      const div = document.createElement('div');
+      div.className = 'example';
+      div.dataset.team = team;
+      div.innerHTML = `
+        <div class="ex-tag">Example ${i + 1} &nbsp;·&nbsp; ${label}</div>
+        <div class="ex-en">${hl(ex.en, r.idiom)}</div>
+        <div class="ex-ja">${ex.ja}</div>
+      `;
+      c.appendChild(div);
+    });
+
+    document.getElementById('results').classList.add('show');
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function hl(s, idiom) {
+    const e = idiom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return s.replace(new RegExp(`(${e})`, 'gi'), '<mark>$1</mark>');
+  }
+
+  function addToHistory(idiom) {
+    history = [idiom, ...history.filter(h => h !== idiom)].slice(0, 24);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const sec  = document.getElementById('historySection');
+    const list = document.getElementById('historyList');
+    if (!history.length) { sec.style.display = 'none'; return; }
+    sec.style.display = 'block';
+    list.innerHTML = history.map(h =>
+      `<button class="history-item" onclick="loadIdiom('${h.replace(/'/g,"\\'")}')">
+        ${h}
+      </button>`
+    ).join('');
+  }
+
+  function loadIdiom(idiom) {
+    document.getElementById('idiomInput').value = idiom;
+    closeSidebar();
+    generate();
+  }
+
+  function closeSidebar() {
+    document.querySelector('.sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('show');
+  }
+
+  function setLoading(v) {
+    document.getElementById('loading').classList.toggle('show', v);
+    document.getElementById('generateBtn').disabled = v;
+  }
+  function showError(msg) {
+    const el = document.getElementById('error');
+    el.textContent = '⚠  ' + msg;
+    el.classList.add('show');
+  }
+  function hideError()   { document.getElementById('error').classList.remove('show'); }
+  function hideResults() { document.getElementById('results').classList.remove('show'); }
+</script>
+
+</body>
+</html>
